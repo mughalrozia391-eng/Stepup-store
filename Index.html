@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StepUp | Full Custom Shop</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --black: #0a0a0a; --white: #ffffff; --accent: #c5a059; --gray: #f4f4f4; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        body { background: var(--white); color: var(--black); }
+
+        /* --- NAV --- */
+        nav { position: fixed; top: 0; width: 100%; height: 80px; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); display: flex; justify-content: space-between; align-items: center; padding: 0 5%; z-index: 1000; border-bottom: 1px solid #eee; }
+        .logo { font-family: 'Bodoni Moda', serif; font-size: 24px; letter-spacing: 5px; text-decoration: none; color: #000; font-weight: bold; }
+        .bag-btn { cursor: pointer; background: #000; color: #fff; padding: 10px 20px; border-radius: 30px; font-size: 11px; font-weight: 600; }
+
+        /* --- HERO --- */
+        .hero { height: 60vh; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #fff; margin-top: 80px; }
+        .hero-video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+        .hero-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); }
+        .hero-text { z-index: 1; text-align: center; }
+        .hero-text h1 { font-family: 'Bodoni Moda', serif; font-size: clamp(30px, 8vw, 70px); letter-spacing: 10px; text-transform: uppercase; }
+
+        /* --- PRODUCTS GRID --- */
+        .products-container { padding: 60px 5%; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 40px; }
+        .item { background: #fff; border: 1px solid #eee; border-radius: 12px; overflow: hidden; transition: 0.3s; padding-bottom: 20px; }
+        .item:hover { box-shadow: 0 15px 30px rgba(0,0,0,0.08); }
+        .img-wrap { width: 100%; aspect-ratio: 3/4; overflow: hidden; }
+        .img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .item-details { padding: 20px; text-align: center; }
+        .item-name { font-weight: 600; font-size: 14px; text-transform: uppercase; margin-bottom: 5px; }
+        .item-price { color: var(--accent); font-weight: 700; margin-bottom: 15px; }
+
+        /* SELECTORS */
+        .selector-label { font-size: 10px; font-weight: 700; color: #999; margin: 15px 0 8px; display: block; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .size-options { display: flex; justify-content: center; gap: 8px; margin-bottom: 15px; }
+        .size-btn { border: 1px solid #ddd; padding: 6px 12px; font-size: 11px; cursor: pointer; border-radius: 4px; transition: 0.2s; background: #fff; }
+        .size-btn.active { background: #000; color: #fff; border-color: #000; }
+
+        .color-options { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        .color-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; outline: 1px solid #ddd; cursor: pointer; transition: 0.2s; }
+        .color-dot.active { outline: 2px solid var(--accent); transform: scale(1.1); }
+
+        .add-btn { width: 90%; padding: 12px; background: #000; color: #fff; border: none; font-weight: 600; cursor: pointer; border-radius: 6px; font-size: 12px; letter-spacing: 1px; }
+
+        /* --- CART PANEL --- */
+        .overlay { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index: 1999; display: none; backdrop-filter: blur(4px); }
+        .panel { position: fixed; right: -100%; top: 0; width: min(400px, 100%); height: 100vh; background: #fff; z-index: 2000; padding: 30px; transition: 0.4s ease; display: flex; flex-direction: column; }
+        .panel.active { right: 0; }
+        .cart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .close-cart { font-size: 24px; cursor: pointer; font-weight: 300; }
+        .cart-item { display: flex; gap: 15px; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+        .cart-item img { width: 60px; height: 75px; object-fit: cover; border-radius: 4px; }
+        .cart-info b { font-size: 13px; display: block; }
+        .cart-info span { font-size: 11px; color: #777; }
+
+        .form-input { width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #eee; border-radius: 6px; outline: none; background: #f9f9f9; }
+        .order-btn { width: 100%; padding: 15px; background: #25D366; color: #fff; border: none; font-weight: bold; cursor: pointer; border-radius: 6px; margin-top: 10px; }
+
+        /* --- PROMO CODE STYLING --- */
+        .promo-section { margin-top: 20px; border-top: 1px dashed #ddd; padding-top: 15px; }
+        .promo-flex { display: flex; gap: 10px; margin-bottom: 10px; }
+        .promo-input { flex: 1; padding: 10px; border: 1px solid #eee; border-radius: 4px; font-size: 12px; outline: none; text-transform: uppercase; }
+        .promo-btn { background: #000; color: #fff; border: none; padding: 0 15px; border-radius: 4px; cursor: pointer; font-size: 10px; font-weight: bold; }
+        .discount-msg { font-size: 11px; display: none; margin-bottom: 10px; font-weight: 600; }
+        
+        .secondary-btn { width: 100%; padding: 12px; background: transparent; color: #000; border: 1px solid #ddd; font-weight: 600; cursor: pointer; border-radius: 6px; font-size: 11px; letter-spacing: 1px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay" onclick="closePanels()"></div>
+
+    <nav>
+        <a href="#" class="logo">StepUp</a>
+        <div class="bag-btn" onclick="openCart()">BAG (<span id="count">0</span>)</div>
+    </nav>
+
+    <div class="hero">
+        <video class="hero-video" autoplay loop muted playsinline>
+            <source src="https://assets.mixkit.co/videos/preview/mixkit-fashion-model-showing-off-his-style-44446-large.mp4" type="video/mp4">
+        </video>
+        <div class="hero-overlay"></div>
+        <div class="hero-text">
+            <h1>CHOOSE YOUR FIT</h1>
+        </div>
+    </div>
+
+    <div class="products-container">
+        <div class="grid" id="grid"></div>
+    </div>
+
+    <div id="cart-panel" class="panel">
+        <div class="cart-header">
+            <h2 style="font-family:'Bodoni Moda';">Your Bag</h2>
+            <span class="close-cart" onclick="closePanels()">×</span>
+        </div>
+        
+        <div id="cart-content" style="flex:1; overflow-y:auto;"></div>
+
+        <div class="promo-section">
+            <span class="selector-label">HAVE A DISCOUNT CODE?</span>
+            <div class="promo-flex">
+                <input type="text" id="promoInput" class="promo-input" placeholder="CODE (e.g. BHAI50)">
+                <button class="promo-btn" onclick="applyPromo()">APPLY</button>
+            </div>
+            <p id="promoMsg" class="discount-msg"></p>
+        </div>
+
+        <div id="checkout-form" style="display:none; border-top: 2px solid #eee; padding-top:20px;">
+            <input type="text" id="name" class="form-input" placeholder="Name">
+            <input type="text" id="phone" class="form-input" placeholder="WhatsApp Number">
+            <textarea id="address" class="form-input" style="height:80px" placeholder="Address"></textarea>
+            <button class="order-btn" onclick="sendToWhatsApp()">Confirm via WhatsApp</button>
+        </div>
+
+        <div id="cart-footer">
+            <div style="display:flex; justify-content:space-between; font-weight:bold; margin: 20px 0;">
+                <span>Total</span><span id="total">Rs. 0</span>
+            </div>
+            <button class="add-btn" style="width:100%" onclick="showCheckout()">Proceed to Checkout</button>
+            <button class="secondary-btn" onclick="closePanels()">CONTINUE SHOPPING</button>
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            { id: 1, name: "Premium Wool Coat", price: 24900, colors: ['#000000', '#C19A6B', '#4B5320'], img: "https://images.unsplash.com/photo-1539109132314-3477524c859c?w=700" },
+            { id: 2, name: "Satin Silk Shirt", price: 8900, colors: ['#FFFFFF', '#000000', '#000080'], img: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=700" },
+            { id: 3, name: "Tailored Blazer", price: 18500, colors: ['#2C3E50', '#7F8C8D'], img: "https://images.unsplash.com/photo-1594932224456-748c03e67171?w=700" }
+        ];
+
+        let cart = [];
+        let selections = {};
+        let discountPercent = 0;
+        let appliedCode = "None";
+
+        const validCodes = {
+            "BHAI50": 50,
+            "STEPUP10": 10,
+            "WELCOME": 20
+        };
+
+        function render() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = products.map(p => {
+                if (!selections[p.id]) selections[p.id] = { size: 'M', color: p.colors[0] };
+                return `
+                <div class="item">
+                    <div class="img-wrap"><img src="${p.img}"></div>
+                    <div class="item-details">
+                        <p class="item-name">${p.name}</p>
+                        <p class="item-price">Rs. ${p.price.toLocaleString()}</p>
+                        <span class="selector-label">Select Size</span>
+                        <div class="size-options">
+                            ${['S','M','L','XL'].map(s => `
+                                <div class="size-btn ${selections[p.id].size === s ? 'active' : ''}" onclick="updateSel(${p.id}, 'size', '${s}')">${s}</div>
+                            `).join('')}
+                        </div>
+                        <span class="selector-label">Select Color</span>
+                        <div class="color-options">
+                            ${p.colors.map(c => `
+                                <div class="color-dot ${selections[p.id].color === c ? 'active' : ''}" style="background:${c}" onclick="updateSel(${p.id}, 'color', '${c}')"></div>
+                            `).join('')}
+                        </div>
+                        <button class="add-btn" onclick="add(${p.id})">ADD TO BAG</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function updateSel(id, type, val) { selections[id][type] = val; render(); }
+
+        function applyPromo() {
+            const input = document.getElementById('promoInput').value.toUpperCase();
+            const msg = document.getElementById('promoMsg');
+            if (validCodes[input]) {
+                discountPercent = validCodes[input];
+                appliedCode = input;
+                msg.innerText = `✅ Code "${input}" Applied! ${discountPercent}% Discount`;
+                msg.style.display = 'block'; msg.style.color = '#25D366';
+                updateCart();
+            } else {
+                discountPercent = 0; appliedCode = "None";
+                msg.innerText = "❌ Invalid Promo Code";
+                msg.style.display = 'block'; msg.style.color = 'red';
+                updateCart();
+            }
+        }
+
+        function add(id) {
+            const p = products.find(x => x.id === id);
+            const colorName = selections[id].color === '#000000' ? 'Black' : selections[id].color === '#FFFFFF' ? 'White' : selections[id].color === '#C19A6B' ? 'Camel' : 'Custom';
+            cart.push({ ...p, selectedSize: selections[id].size, selectedColor: colorName, cartId: Date.now() });
+            updateCart(); openCart();
+        }
+
+        function updateCart() {
+            document.getElementById('count').innerText = cart.length;
+            let subtotal = cart.reduce((acc, item) => acc + item.price, 0);
+            let discountAmount = (subtotal * discountPercent) / 100;
+            let finalTotal = subtotal - discountAmount;
+
+            document.getElementById('cart-content').innerHTML = cart.map(i => `
+                <div class="cart-item">
+                    <img src="${i.img}">
+                    <div class="cart-info">
+                        <b>${i.name}</b>
+                        <span>Size: ${i.selectedSize} | Color: ${i.selectedColor}</span>
+                        <p style="font-weight:700; font-size:12px; margin-top:5px;">Rs. ${i.price.toLocaleString()}</p>
+                    </div>
+                    <span style="cursor:pointer; color:red;" onclick="remove(${i.cartId})">×</span>
+                </div>`).join('');
+
+            let totalHTML = `Rs. ${finalTotal.toLocaleString()}`;
+            if(discountPercent > 0) {
+                totalHTML = `<small style="text-decoration:line-through; color:#999; font-size:12px;">Rs. ${subtotal.toLocaleString()}</small> ` + totalHTML;
+            }
+            document.getElementById('total').innerHTML = totalHTML;
+        }
+
+        function remove(id) { cart = cart.filter(i => i.cartId !== id); updateCart(); }
+        function openCart() { document.getElementById('cart-panel').classList.add('active'); document.getElementById('overlay').style.display='block'; }
+        function closePanels() { document.querySelectorAll('.panel').forEach(p => p.classList.remove('active')); document.getElementById('overlay').style.display='none'; }
+        function showCheckout() { if(cart.length > 0) document.getElementById('checkout-form').style.display = 'block'; }
+
+        function sendToWhatsApp() {
+            const name = document.getElementById('name').value;
+            const phone = document.getElementById('phone').value;
+            const address = document.getElementById('address').value;
+            if(!name || !phone || !address) return alert("Please fill all fields!");
+
+            let subtotal = cart.reduce((acc, item) => acc + item.price, 0);
+            let discountAmount = (subtotal * discountPercent) / 100;
+            let finalTotal = subtotal - discountAmount;
+
+            let text = `*NEW ORDER - STEPUP*%0a%0a*Customer:* ${name}%0a*Phone:* ${phone}%0a*Address:* ${address}%0a%0a*Items:*%0a`;
+            cart.forEach(i => { text += `- ${i.name} (Size: ${i.selectedSize}, Color: ${i.selectedColor})%0a`; });
+            
+            text += `%0a*Subtotal:* Rs. ${subtotal.toLocaleString()}`;
+            if(discountPercent > 0) text += `%0a*Promo Used:* ${appliedCode} (-${discountPercent}%)%0a*Discount:* Rs. ${discountAmount.toLocaleString()}`;
+            text += `%0a*FINAL TOTAL: Rs. ${finalTotal.toLocaleString()}*`;
+            
+            window.open(`https://wa.me/923160110806?text=${text}`, '_blank');
+            location.reload();
+        }
+
+        render();
+    </script>
+</body>
+</html>
